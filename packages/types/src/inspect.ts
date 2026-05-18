@@ -44,7 +44,13 @@ export interface InspectOptions {
 }
 
 export interface DiffInfo {
-  currentBranch: string;
+  /**
+   * Name of the checked-out branch, or `null` when HEAD is detached (common
+   * in CI on `pull_request` events where `actions/checkout` checks out the
+   * merge ref). A `null` value is still a valid diff context — `baseBranch`
+   * + `merge-base` is sufficient to scope the scan.
+   */
+  currentBranch: string | null;
   baseBranch: string;
   changedFiles: string[];
   isCurrentChanges?: boolean;
@@ -54,7 +60,8 @@ export type JsonReportMode = "full" | "diff" | "staged";
 
 export interface JsonReportDiffInfo {
   baseBranch: string;
-  currentBranch: string;
+  /** `null` when HEAD was detached during the scan — see {@link DiffInfo.currentBranch}. */
+  currentBranch: string | null;
   changedFileCount: number;
   isCurrentChanges: boolean;
 }

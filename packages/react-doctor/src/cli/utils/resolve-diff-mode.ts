@@ -24,9 +24,10 @@ export const resolveDiffMode = async (
   if (shouldSkipPrompts) return false;
   if (isQuiet) return false;
 
+  const branchLabel = diffInfo.currentBranch ?? "(detached HEAD)";
   const promptMessage = diffInfo.isCurrentChanges
     ? `Found ${changedSourceFiles.length} uncommitted changed files. Only scan those?`
-    : `On branch ${diffInfo.currentBranch} (${changedSourceFiles.length} files changed vs ${diffInfo.baseBranch}). Only scan changed files?`;
+    : `On ${branchLabel} (${changedSourceFiles.length} files changed vs ${diffInfo.baseBranch}). Only scan changed files?`;
 
   const { shouldScanChangedOnly } = await prompts({
     type: "confirm",

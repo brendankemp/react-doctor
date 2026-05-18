@@ -84,10 +84,14 @@ export const getDiffInfo = (directory: string, explicitBaseBranch?: string): Dif
   }
 
   const currentBranch = getCurrentBranch(directory);
-  if (!currentBranch) return null;
 
   const baseBranch = explicitBaseBranch ?? detectDefaultBranch(directory);
   if (!baseBranch) return null;
+
+  // Detached HEAD without an explicit base is ambiguous — bail.
+  // With an explicit base we can still compute `merge-base <base> HEAD`,
+  // which is all the diff path actually needs.
+  if (currentBranch === null && explicitBaseBranch === undefined) return null;
 
   if (explicitBaseBranch && !branchExists(directory, explicitBaseBranch)) {
     throw new Error(
@@ -95,7 +99,7 @@ export const getDiffInfo = (directory: string, explicitBaseBranch?: string): Dif
     );
   }
 
-  if (currentBranch === baseBranch) {
+  if (currentBranch !== null && currentBranch === baseBranch) {
     const uncommittedFiles = getUncommittedChangedFiles(directory);
     if (uncommittedFiles.length === 0) return null;
     return { currentBranch, baseBranch, changedFiles: uncommittedFiles, isCurrentChanges: true };
